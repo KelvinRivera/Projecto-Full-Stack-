@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+*.db
+*.db-shm
+*.db-wal
+build.log
+build_out.txt
+.vs/
+*.user
