@@ -14,8 +14,24 @@ builder.Services.AddScoped<RegistrationService>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlite(connectionString));
+// Development uses SQLite (appsettings.Development.json sets Database:Provider = Sqlite).
+// Every other environment, including Production on Azure SQL, uses SQL Server and its own migrations.
+var databaseProvider = builder.Configuration["Database:Provider"] ?? "SqlServer";
+
+if (string.Equals(databaseProvider, "Sqlite", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlite(connectionString));
+}
+else if (string.Equals(databaseProvider, "SqlServer", StringComparison.OrdinalIgnoreCase))
+{
+    builder.Services.AddDbContext<ApplicationDbContext, SqlServerApplicationDbContext>(options =>
+        options.UseSqlServer(connectionString));
+}
+else
+{
+    throw new InvalidOperationException("Database:Provider must be 'Sqlite' or 'SqlServer'.");
+}
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {

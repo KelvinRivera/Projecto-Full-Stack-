@@ -101,3 +101,19 @@ Commit / repository reference: none (not a Git repository)
 - `dotnet run --project CEMS`: build succeeded (CEMS project compiles with Phase 8/9 code); Identity seed ran;
   listening on `http://localhost:5281`, environment Development.
 - Browser scenarios, `dotnet test`: NOT EXECUTED.
+
+## Cloud deployment records (2026-12-05)
+
+Earlier "not a Git repository" notes are superseded: the repository is
+`github.com/KelvinRivera/Projecto-Full-Stack-`, branch `main`, base commit `4f6cab5`.
+Engineering details and blockers are in `docs/Production-Readiness.md`.
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `AC-010` | `CEMS.Tests/` with SQL Server migration set; `.github/workflows/cems-ci.yml` | Local Release build of app + tests: succeeded 2026-12-05 (0 warnings, 0 errors). Test run: NOT EXECUTED (no LocalDB locally; CI not yet run) | IMPLEMENTED—UNVERIFIED | Fixture previously applied SQLite migrations to SQL Server; corrected. |
+| `AC-012` | Azure App Service F1 + Azure SQL free; `cems-deploy-azure.yml`; `infrastructure/main.bicep` | Resources, deploy, live smoke: NOT EXECUTED | PARTIAL | Runtime (.NET 8 EOL), Administrator bootstrap, time zone pending decisions. |
+| `AC-013` | `README.md`, `docs/Operations-SOP.md`, `docs/Recovery-and-Incident-Response.md` | Document review only | IMPLEMENTED—UNVERIFIED | |
+| `AC-008`, `NFR-REL-001` | Persisted Azure SQL; migrations outside the app | Redeploy/restart persistence: NOT EXECUTED | IMPLEMENTED—UNVERIFIED | |
+| `NFR-SEC-004` | No connection string in `appsettings.json`; App Service settings; least-privilege `cems_runtime` | Runtime-permission check: NOT EXECUTED | PARTIAL | |
+| SQL Server schema | `Migrations/SqlServer/20261205195249_InitialSqlServer` | Idempotent script generated 2026-12-05 (`artifacts/cems-idempotent.sql`, SQL Server types, IDENTITY keys) | IMPLEMENTED—UNVERIFIED | Not applied to any SQL Server yet. |
+| UC-001–UC-008 on deployed URL | — | Deployed acceptance checklist: NOT EXECUTED | PLANNED | |

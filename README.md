@@ -9,6 +9,8 @@ project-owned CSS, and an xUnit test project.
 - `CEMS.Tests/`: relational and authenticated HTTP tests (SQL Server fixture)
 - `docs/Project1-Traceability.md`: requirements and acceptance record (Phases 8–9 and final view)
 - `docs/traceability.md`, `docs/phase-03-traceability.md`: earlier phase records
+- `docs/Production-Readiness.md`, `docs/Operations-SOP.md`, `docs/Recovery-and-Incident-Response.md`: deployment records
+- `.github/workflows/`, `infrastructure/`, `deploy/sql/`: CI/CD, IaC and SQL scripts
 
 ## Prerequisites
 
@@ -30,16 +32,25 @@ dotnet user-secrets set "SeedAccounts:Administrator:Email" "<administrator email
 dotnet user-secrets set "SeedAccounts:Administrator:Password" "<password>"
 ```
 
-`ConnectionStrings:DefaultConnection` defaults to `Data Source=cems.db` in `appsettings.json`.
+`appsettings.Development.json` sets `ConnectionStrings:DefaultConnection` = `Data Source=cems.db` and
+`Database:Provider` = `Sqlite`. Every other environment uses SQL Server (`Database:Provider` defaults to
+`SqlServer`) and needs `ConnectionStrings__DefaultConnection` from protected configuration.
 
 ## Database and application
+
+There are two migration sets with the same model:
+
+- `ApplicationDbContext` → `CEMS/Migrations/` (SQLite, Development)
+- `SqlServerApplicationDbContext` → `CEMS/Migrations/SqlServer/` (LocalDB tests, Azure SQL)
+
+Pass `--context` to every `dotnet ef` command. A model change needs a migration in **both** sets.
 
 From the solution root (this folder):
 
 ```cmd
 dotnet tool restore
-dotnet ef migrations list --project CEMS
-dotnet ef database update --project CEMS -- --environment Development
+dotnet ef migrations list --project CEMS --context ApplicationDbContext
+dotnet ef database update --project CEMS --context ApplicationDbContext
 dotnet run --project CEMS
 ```
 
@@ -55,8 +66,8 @@ dotnet test CEMS.Tests --list-tests
 dotnet test CEMS.Tests
 ```
 
-Known gap: the migrations were generated for SQLite. Applying them to SQL Server may fail on `TEXT`
-key columns, which blocks the SQL Server suite until provider-specific migrations exist.
+The test fixture applies the SQL Server migration set to each disposable database.
+CI (`.github/workflows/cems-ci.yml`) runs the same suite on a Windows runner with LocalDB.
 
 ## Roles, error handling, and quality checks
 
@@ -68,16 +79,22 @@ key columns, which blocks the SQL Server suite until provider-specific migration
 - Every state-changing form uses POST with anti-forgery validation.
 - In non-Development environments, unexpected faults reach `/Home/Error` (HTTP 500, generic message).
 
-## Release and deployment
+## Release and deployment (Azure App Service + Azure SQL)
 
 ```cmd
 dotnet publish CEMS\CEMS.csproj -c Release -o artifacts\CEMS-Release
+dotnet ef migrations script --idempotent --project CEMS --context SqlServerApplicationDbContext -o artifacts\cems-idempotent.sql
 ```
 
-`artifacts/` is generated output and is ignored by Git. On the instructor-approved host, supply
-`ConnectionStrings__DefaultConnection` and `ASPNETCORE_ENVIRONMENT=Production` through protected
-configuration. Confirm the database identity and backup, then apply migrations using the approved
-procedure. Never use `EnsureCreated` or drop the database. Record the URL, schema version, and smoke
-results in `docs/Project1-Traceability.md`.
+`artifacts/` is generated output and is ignored by Git. The full procedure (resources, SQL runtime user,
+app settings, firewall, manual and GitHub Actions release) is in `docs/Operations-SOP.md`.
 
-Pending decisions: the host, SQL Server target, and the application time zone/DST policy.
+- `.github/workflows/cems-ci.yml`: build, real SQL Server tests, Release ZIP + SHA-256, migration script.
+- `.github/workflows/cems-deploy-azure.yml`: on `main`, runs CI, then deploys the same ZIP with OIDC.
+  It stays skipped until the `AZURE_WEBAPP_NAME` repository variable exists, and never migrates.
+- `.github/workflows/cems-provision-azure.yml` + `infrastructure/main.bicep`: candidate IaC (validate/what-if first).
+- `deploy/sql/`: runtime user and proposed Administrator bootstrap scripts.
+
+Migrations are applied separately by the SQL administrator. Never use `EnsureCreated` or drop the database.
+Open decisions (runtime support for .NET 8, Administrator bootstrap, time zone) are tracked in
+`docs/Production-Readiness.md`; recovery steps are in `docs/Recovery-and-Incident-Response.md`.

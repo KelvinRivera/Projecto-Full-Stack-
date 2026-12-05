@@ -11,6 +11,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
     }
 
+    // Lets provider-specific subclasses (SqlServerApplicationDbContext) own a separate migration set.
+    protected ApplicationDbContext(DbContextOptions options)
+        : base(options)
+    {
+    }
+
     // BR-CAT-001: case-insensitive Category-name equality is a database contract.
     // SQL Server (tests / approved deployment) uses CI_AS; SQLite (Development) uses NOCASE (ASCII case folding).
     public const string CategoryNameCollation = "SQL_Latin1_General_CP1_CI_AS";

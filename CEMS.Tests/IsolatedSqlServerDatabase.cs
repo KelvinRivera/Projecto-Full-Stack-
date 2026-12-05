@@ -29,10 +29,11 @@ public sealed class IsolatedSqlServerDatabase : IAsyncDisposable
 
     public ApplicationDbContext CreateContext()
     {
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+        // SQL Server context: MigrateAsync applies the SQL Server migration set (Migrations/SqlServer).
+        var options = new DbContextOptionsBuilder<SqlServerApplicationDbContext>()
             .UseSqlServer(ConnectionString)
             .Options;
-        return new ApplicationDbContext(options);
+        return new SqlServerApplicationDbContext(options);
     }
 
     public static async Task<IsolatedSqlServerDatabase> CreateAsync()

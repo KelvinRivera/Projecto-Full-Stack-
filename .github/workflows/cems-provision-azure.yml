@@ -1,0 +1,60 @@
+# CEMS Infrastructure: explicitly dispatched Bicep validation, what-if preview, and optional apply.
+# Candidate workflow. Requires a protected "infrastructure" GitHub environment with its own OIDC identity
+# scoped to the resource group. It provisions resources only; it does not migrate or deploy CEMS.
+name: CEMS Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the previously reviewed infrastructure plan
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cems-infrastructure
+  cancel-in-progress: false
+
+jobs:
+  provision:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: infrastructure
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Validate and preview
+        shell: bash
+        env:
+          RG: ${{ vars.AZURE_RESOURCE_GROUP }}
+          APP: ${{ vars.AZURE_WEBAPP_NAME }}
+          SQL: ${{ vars.AZURE_SQL_SERVER }}
+          ADMIN: ${{ vars.SQL_ADMIN_NAME }}
+          RUNTIME: ${{ vars.AZURE_WINDOWS_RUNTIME }}
+          SQL_PASSWORD: ${{ secrets.SQL_ADMIN_PASSWORD }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -euo pipefail
+          : "${RG:?}" "${APP:?}" "${SQL:?}" "${ADMIN:?}" "${RUNTIME:?}" "${SQL_PASSWORD:?}"
+          az group show --name "$RG" --query id -o tsv
+          az bicep build --file infrastructure/main.bicep
+          args=(--resource-group "$RG" --template-file infrastructure/main.bicep
+            --parameters "appName=$APP" "sqlServerName=$SQL" "sqlAdminName=$ADMIN"
+            "windowsRuntime=$RUNTIME" "sqlAdminPassword=$SQL_PASSWORD")
+          az deployment group validate "${args[@]}" --output none
+          az deployment group what-if "${args[@]}" --result-format ResourceIdOnly
+          if [[ "$APPLY" == true ]]; then
+            az deployment group create "${args[@]}" --mode Incremental --output none
+          fi
