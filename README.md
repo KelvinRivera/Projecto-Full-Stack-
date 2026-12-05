@@ -7,8 +7,8 @@ project-owned CSS, and an xUnit test project.
 
 - `CEMS/`: MVC application (`CEMS.csproj`, `net8.0`, namespace `CEMS`)
 - `CEMS.Tests/`: relational and authenticated HTTP tests (SQL Server fixture)
-- `docs/Project1-Traceability.md`: requirements and acceptance record (Lessons 8–9 and final view)
-- `docs/traceability.md`, `docs/lesson-03-traceability.md`: earlier lesson records
+- `docs/Project1-Traceability.md`: requirements and acceptance record (Phases 8–9 and final view)
+- `docs/traceability.md`, `docs/phase-03-traceability.md`: earlier phase records
 
 ## Prerequisites
 

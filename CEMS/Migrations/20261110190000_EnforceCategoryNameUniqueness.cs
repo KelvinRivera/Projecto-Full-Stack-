@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CEMS.Migrations
 {
     /// <summary>
-    /// Lesson 8 — BR-CAT-001 / FR-ADM-005-006.
+    /// Phase 8 — BR-CAT-001 / FR-ADM-005-006.
     /// Bounds Categories.Name to 100 characters, gives it explicit case-insensitive comparison
     /// semantics, and adds the unique IX_Categories_Name index. The Event→Category Restrict FK,
     /// Registration relationships, Event constraints, and Identity tables are untouched.

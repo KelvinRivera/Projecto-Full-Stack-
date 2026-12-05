@@ -1,7 +1,7 @@
 # Project 1 — CEMS traceability and acceptance evidence
 
-Prior records (Lessons 1–7) remain in `docs/traceability.md` and `docs/lesson-03-traceability.md`
-with their original dates and environments. This file carries Lessons 8–9 and the final acceptance view.
+Prior records (Phases 1–7) remain in `docs/traceability.md` and `docs/phase-03-traceability.md`
+with their original dates and environments. This file carries Phases 8–9 and the final acceptance view.
 
 ## Requirement status legend
 
@@ -9,7 +9,7 @@ with their original dates and environments. This file carries Lessons 8–9 and 
 - DEFERRED: requirement-related work has an explicit approved deferral.
 - PARTIAL: only part of the required scope is complete or supported by observed results.
 - IMPLEMENTED—UNVERIFIED: implementation exists; the relevant observed check is outstanding.
-- VERIFIED FOR LESSON SLICE: a bounded behavior has been observed successfully.
+- VERIFIED FOR SCOPE: a bounded behavior has been observed successfully.
 - FAILED: an executed check did not meet its expected result.
 - BLOCKED—POLICY UNDECIDED: work cannot proceed until an instructor/institution decision is supplied.
 
@@ -21,21 +21,21 @@ Use NOT EXECUTED only in the verification/evidence field for an activity that ha
   there is no `CampusEvents.slnx`. The workspace is **not a Git repository** yet.
 - Development database: SQLite (`CEMS/cems.db`, `Program.cs` → `UseSqlite`).
 - Test fixture: SQL Server LocalDB (`IsolatedSqlServerDatabase`), **not installed** on this machine
-  per the Lesson 6 record; `CEMS_TEST_SQLSERVER` not set.
+  per the Phase 6 record; `CEMS_TEST_SQLSERVER` not set.
 - Existing migrations were generated for SQLite (`TEXT` key columns). Applying them to SQL Server is
   expected to fail on `TEXT` primary/index key columns (e.g. `AspNetUsers.Id`). This is a pre-existing
   risk that blocks the SQL Server suite and any SQL Server deployment until provider-specific migrations
-  are produced. Recorded as a gap, not silently fixed in this lesson.
-- Lesson 8/9 code was authored while the IDE terminal returned no output, so **build and tests were not
+  are produced. Recorded as a gap, not silently fixed in this phase.
+- Phase 8/9 code was authored while the IDE terminal returned no output, so **build and tests were not
   executed by the author**. Every new row is therefore IMPLEMENTED—UNVERIFIED until you run them.
 
-## Lesson 8 records
+## Phase 8 records
 
 | Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | `UC-006`, `FR-REG-009`, `FR-REG-010` | `EventsController.Registrations`, `OrganizerRegistrationViewModel`, `Views/Events/Registrations.cshtml`, Manage link | `OrganizerOversight_OwnerForeignAndDualRoleScopesAreEnforced`, `RegistrationLinks_ReflectIndependentRolesAndOwnerScope`: NOT EXECUTED | IMPLEMENTED—UNVERIFIED | Organizer required; Administrator only widens resource scope (dual-role exception). |
 | `FR-ADM-001`, `BR-AUT-003`, `BR-AUT-004` | Class-level `[Authorize(Roles = Administrator)]` on `AdminController`, `AdminUsersController`, `AdminCategoriesController` | `AdminRoutes_RequireAdministrator` (4 cases, anonymous + Participant): NOT EXECUTED | IMPLEMENTED—UNVERIFIED | |
-| `FR-ADM-002`, `UC-007` | `AdminUsersController.GrantOrganizer/RemoveOrganizer` | `OrganizerRole_GrantAndRemoveChangeMembershipOnly`: NOT EXECUTED | IMPLEMENTED—UNVERIFIED | Only Organizer membership changes; fresh sign-in required. Self-grant not forbidden (see Lesson 9 analysis). |
+| `FR-ADM-002`, `UC-007` | `AdminUsersController.GrantOrganizer/RemoveOrganizer` | `OrganizerRole_GrantAndRemoveChangeMembershipOnly`: NOT EXECUTED | IMPLEMENTED—UNVERIFIED | Only Organizer membership changes; fresh sign-in required. Self-grant not forbidden (see Phase 9 analysis). |
 | `FR-ADM-003`, `UC-008` | `AdminController.Events`, `AdminEventsViewModel`, `Views/Admin/Events.cshtml` | `AdminEvents_EmptyAndFirstPageBoundaries_AreExplicit` (4), `AdminEvents_PaginatesAcrossAllOwnersAndStatuses_WithStablePageState`: NOT EXECUTED | IMPLEMENTED—UNVERIFIED | All owners/statuses, 10/25/50, 400 on invalid size, normalized page. |
 | `FR-ADM-004`, `FR-EVT-010`, `UC-008` | `AdminController.CancelEvent` (locked, `TimeProvider`) | `AdminCancel_FuturePublishedOtherOwnersEvent_RetainsOrganizerId`, `AdminCancel_MissingAntiforgeryTokenIsRejected`, `AdminCancel_RejectsInvalidStateAndTime` (4): NOT EXECUTED | IMPLEMENTED—UNVERIFIED | Exact-start refused; `OrganizerId` retained. |
 | `FR-ADM-005`, `FR-ADM-006`, `BR-CAT-001` | `CategoryInputModel`, `AdminCategoriesController` Create/Edit, collation + `IX_Categories_Name`, migration `20261110190000_EnforceCategoryNameUniqueness` | `Categories_CaseVariantNamesConflict`, `CategoryDatabase_UniqueIndexRejectsCaseVariants`: NOT EXECUTED; migration NOT APPLIED | IMPLEMENTED—UNVERIFIED | Hand-authored migration, provider branches: SQL Server `nvarchar(100) SQL_Latin1_General_CP1_CI_AS`; SQLite `COLLATE NOCASE` (ASCII-only case folding). |
@@ -52,10 +52,10 @@ FROM Categories GROUP BY TRIM(Name) COLLATE NOCASE HAVING COUNT(*) > 1;
 SELECT Id, Name, LENGTH(Name) FROM Categories WHERE LENGTH(Name) > 100;
 ```
 
-SQL Server: use the two queries from Lesson 8 (`LTRIM(RTRIM(...)) COLLATE SQL_Latin1_General_CP1_CI_AS`,
+SQL Server: use the two queries from Phase 8 (`LTRIM(RTRIM(...)) COLLATE SQL_Latin1_General_CP1_CI_AS`,
 `DATALENGTH([Name]) / 2 > 100`). Both must return no rows.
 
-## Lesson 9 records
+## Phase 9 records
 
 | Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
@@ -98,6 +98,6 @@ Commit / repository reference: none (not a Git repository)
 - Corrected the SQLite branch to `CREATE UNIQUE INDEX "IX_Categories_Name" ON "Categories" ("Name" COLLATE NOCASE)`.
 - Second `dotnet ef database update`: build succeeded; migration `20261110190000_EnforceCategoryNameUniqueness`
   applied; history row inserted; `Done.` (implies the preflight had no case-insensitive duplicates).
-- `dotnet run --project CEMS`: build succeeded (CEMS project compiles with Lesson 8/9 code); Identity seed ran;
+- `dotnet run --project CEMS`: build succeeded (CEMS project compiles with Phase 8/9 code); Identity seed ran;
   listening on `http://localhost:5281`, environment Development.
 - Browser scenarios, `dotnet test`: NOT EXECUTED.

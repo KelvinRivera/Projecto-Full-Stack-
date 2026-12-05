@@ -587,7 +587,7 @@ textarea:focus-visible {
     margin-top: 0;
 }
 
-/* Lesson 8: Organizer oversight and Administrator management */
+/* Phase 8: Organizer oversight and Administrator management */
 .management-list {
     display: grid;
     gap: 1rem;

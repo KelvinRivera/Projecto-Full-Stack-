@@ -10,7 +10,7 @@ namespace CEMS.Controllers;
 
 // FR-ADM-002 / UC-007: only Organizer membership of an EXISTING account is changed here.
 // Administrator membership, credentials, DisplayName, and Event ownership are outside this contract.
-// Known limitation (Lesson 9): self-grant is not forbidden; see docs/Project1-Traceability.md.
+// Known limitation (Phase 9): self-grant is not forbidden; see docs/Project1-Traceability.md.
 [Authorize(Roles = RoleNames.Administrator)]
 public class AdminUsersController : Controller
 {

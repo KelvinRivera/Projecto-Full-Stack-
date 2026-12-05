@@ -86,7 +86,7 @@ public class AdminController : Controller
             : DefaultPageSize;
         var returnRoute = new { page = returnPage, pageSize = returnPageSize };
 
-        // Lesson 9: decide on the locked Event row shared with Edit/Register/Publish.
+        // Phase 9: decide on the locked Event row shared with Edit/Register/Publish.
         await using var transaction = await _context.Database.BeginTransactionAsync();
         var eventItem = await EventWriteLock.LoadAsync(_context, id);
 

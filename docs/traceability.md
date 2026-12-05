@@ -1,6 +1,6 @@
 # CEMS Traceability Evidence
 
-## Lesson 1 — Working Traceability Evidence
+## Phase 1 — Working Traceability Evidence
 
 **Environment:**
 - SDK: .NET 8.x
@@ -14,7 +14,7 @@
 | Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
 | --- | --- | --- | --- | --- |
 | SRS §3.1-3.2 | `Program.cs`, MVC project, `wwwroot/css/site.css`, `CEMS.Tests`, Git repository | `dotnet build` succeeded (0 errors, 0 warnings); `dotnet test` passed (1/1) | **PARTIAL** | MVC architecture contributes to the broader design constraints; record remaining SRS work |
-| SRS §9.2 | `GET /Events` → controller → Razor → HTML | Automated: `Index_ReturnsViewWithExpectedTemporaryTitle` passed; Manual: Pending browser Network observation | **IMPLEMENTED—UNVERIFIED** | Update to `VERIFIED FOR LESSON SLICE` when the relevant HTML response has been observed in browser |
+| SRS §9.2 | `GET /Events` → controller → Razor → HTML | Automated: `Index_ReturnsViewWithExpectedTemporaryTitle` passed; Manual: Pending browser Network observation | **IMPLEMENTED—UNVERIFIED** | Update to `VERIFIED FOR SCOPE` when the relevant HTML response has been observed in browser |
 
 **Evidence context:**
 - Date: 2026-11-03
@@ -25,7 +25,7 @@
 
 ---
 
-## Lesson 2 — Relational Data and the Public Event Catalog
+## Phase 2 — Relational Data and the Public Event Catalog
 
 **Environment:**
 - SDK: .NET 8.x
@@ -49,7 +49,7 @@
 | BR-CAT-001 | Category relational mapping | Category-name uniqueness scenario | **DEFERRED** | Remaining acceptance behavior: case-insensitive Category-name uniqueness. |
 | BR-CAT-002 | Event–Category restricted-delete mapping | Required migration FK inspection; optional rejected-delete test. | **IMPLEMENTED—UNVERIFIED** | Restricted Category deletion is configured. |
 | NFR-SEC-004–005 / NFR-ACC-002–003 / NFR-COM-002 | Configuration and 404 handling; `Views/Events`; `wwwroot/css/site.css` | safe-config review, keyboard/focus inspection, error-page observation, and viewport checks. | **PARTIAL** | Security, accessibility, and responsive behavior require environment-specific observations. |
-| NFR-PER-001–002 | Composed public query in `EventsController.Index` | generated SQL and executed database-command logs. | **PARTIAL** | eligibility is evaluated in SQL, but result count remains unbounded in this lesson. |
+| NFR-PER-001–002 | Composed public query in `EventsController.Index` | generated SQL and executed database-command logs. | **PARTIAL** | eligibility is evaluated in SQL, but result count remains unbounded in this phase. |
 | AC-001 / AC-005 / AC-008–011 / AC-013 | Relational models, queries, migrations, tests, and setup workflow | actual migration/restart observations, test output, browser checks, and setup/repository references. | **PARTIAL** | Record requirements individually as their related workflows and checks are completed. |
 
 **Evidence context:**
@@ -61,7 +61,7 @@
 
 ---
 
-## Lesson 6 — Event Lifecycle, Business Rules, and Protected Mutations
+## Phase 6 — Event Lifecycle, Business Rules, and Protected Mutations
 
 **Environment:**
 - SDK: .NET 8.x
@@ -80,12 +80,12 @@
 | `FR-EVT-008`, `BR-EVT-005`, `FR-SRH-001–002`, `FR-SRH-009` | Inherited `Index(search, categoryId, page, pageSize)` unchanged | Smoke: `GET /Events` → 200 on Development host. Search/page-size before/after Publish/Cancel authored in automated test; not executed | **IMPLEMENTED—UNVERIFIED** | Published/upcoming predicate and 10/25/50 contract preserved |
 | `FR-EVT-009`, `BR-EVT-006` | `EventsController.Cancel`; Manage POST form | Authored: `Cancel_RefusesIneligibleStateOrStart` (4 cases), `Lifecycle_ForeignOwnerCannotMutate` (Cancel). Not executed | **IMPLEMENTED—UNVERIFIED** | Exact-start refusal |
 | `FR-EVT-010`, `FR-SRH-008`, `BR-EVT-007` | `Details` accepts Published or Cancelled; cancellation notice in `Details.cshtml` | Smoke: `GET /Events/Details/999999` → 404. Cancelled Details 200 authored in automated test; not executed | **IMPLEMENTED—UNVERIFIED** | Cancelled is terminal; Draft Details remains 404 |
-| `FR-EVT-011`, `BR-EVT-008` | `Delete` GET (AsNoTracking) + `Delete.cshtml`; guarded `DeleteConfirmed` POST | Smoke: `GET /Events/DeleteConfirmed/1` → 405; anonymous `GET /Events/Delete/1` → redirect (auth required). Authored: `Delete_ConfirmationGetIsSafe_AndPostDeletesDraft`, `Delete_RefusesPublishedCancelledAndForeign` (3 cases) | **PARTIAL** | Zero-current-Registration check requires Lesson 7 Registration data |
+| `FR-EVT-011`, `BR-EVT-008` | `Delete` GET (AsNoTracking) + `Delete.cshtml`; guarded `DeleteConfirmed` POST | Smoke: `GET /Events/DeleteConfirmed/1` → 405; anonymous `GET /Events/Delete/1` → redirect (auth required). Authored: `Delete_ConfirmationGetIsSafe_AndPostDeletesDraft`, `Delete_RefusesPublishedCancelledAndForeign` (3 cases) | **PARTIAL** | Zero-current-Registration check requires Phase 7 Registration data |
 | `FR-EVT-004`, `FR-EVT-006`, `BR-EVT-001`, `BR-EVT-003–004`, `BR-EVT-009–010` | Edit GET/POST for owned Draft/Published; Cancelled refusal; `EventInputModel` + Category validation | Authored: `Edit_Published_ValidAndInvalidChanges`, `Edit_CancelledIsRefused`, updated `Edit_ForeignOrIneligibleEvent_DoesNotMutate` (2 cases). Not executed | **PARTIAL** | Published Capacity floor requires current-Registration count |
-| `FR-EVT-005`, `FR-ACC-006`, `BR-AUT-001–002`, `BR-AUT-004` | Owner-scoped Manage; per-action `[Authorize(Roles = Organizer)]` and `Id + OrganizerId` queries | Smoke: anonymous `GET /Events/Manage` → redirect. Authored: `LifecyclePosts_RequireRoleAndAntiforgery` (4 cases) | **PARTIAL** | Participant/Administrator endpoints remain in later lessons |
+| `FR-EVT-005`, `FR-ACC-006`, `BR-AUT-001–002`, `BR-AUT-004` | Owner-scoped Manage; per-action `[Authorize(Roles = Organizer)]` and `Id + OrganizerId` queries | Smoke: anonymous `GET /Events/Manage` → redirect. Authored: `LifecyclePosts_RequireRoleAndAntiforgery` (4 cases) | **PARTIAL** | Participant/Administrator endpoints remain in later Phases |
 | `NFR-SEC-001`, `NFR-SEC-003` | Role/owner guards; `[ValidateAntiForgeryToken]` on every lifecycle POST | Authored missing-token (400), anonymous, Participant, forged-ID tests. Not executed | **IMPLEMENTED—UNVERIFIED** | Checks are server-side; independent of rendered controls |
 | `NFR-USA-003–004`, `NFR-ACC-001–003` | `Delete.cshtml` confirmation; `role="status"` / `role="alert"` feedback; `site.css` lifecycle styles | Smoke: `/css/site.css` → 200, contains inherited `.site-header` and new `.confirmation-panel`. Keyboard/screen-reader checks pending | **IMPLEMENTED—UNVERIFIED** | Record focus order and announcements in browser |
-| `NFR-REL-001–002`, `AC-003`, `AC-005`, `AC-009–010` | Guarded mutations; cumulative test suite | `dotnet build` CEMS and CEMS.Tests: succeeded, 0 warnings, 0 errors. `dotnet test`: NOT EXECUTED (no SQL Server) | **PARTIAL** | Registration/capacity coverage arrives in Lesson 7 |
+| `NFR-REL-001–002`, `AC-003`, `AC-005`, `AC-009–010` | Guarded mutations; cumulative test suite | `dotnet build` CEMS and CEMS.Tests: succeeded, 0 warnings, 0 errors. `dotnet test`: NOT EXECUTED (no SQL Server) | **PARTIAL** | Registration/capacity coverage arrives in Phase 7 |
 
 **Evidence context:**
 - Date: 2026-11-10

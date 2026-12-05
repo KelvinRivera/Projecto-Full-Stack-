@@ -434,7 +434,7 @@ public class EventsController : Controller
         var organizer = await _userManager.GetUserAsync(User);
         if (organizer is null) return Challenge();
 
-        // Lesson 9: decide on the locked, authoritative Event row so a concurrent Edit cannot
+        // Phase 9: decide on the locked, authoritative Event row so a concurrent Edit cannot
         // change status/start between this check and the update.
         await using var transaction = await _context.Database.BeginTransactionAsync();
         var eventItem = await EventWriteLock.LoadAsync(_context, id);

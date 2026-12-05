@@ -723,7 +723,7 @@ public class OrganizerEventHttpTests
         Assert.Equal(snapshot, EventFields(await ReadEventAsync(database, id)));
     }
 
-    // --- Lesson 7: Participant registration, capacity, and reliability ---
+    // --- Phase 7: Participant registration, capacity, and reliability ---
 
     private static async Task AssertFeedbackAsync(
         HttpResponseMessage response, string cssClass, string role, string expectedMessage)
@@ -1091,7 +1091,7 @@ public class OrganizerEventHttpTests
     }
 
     // =====================================================================
-    // Lesson 8 — Organizer oversight and Administrator workflows
+    // Phase 8 — Organizer oversight and Administrator workflows
     // =====================================================================
 
     private const string AdminOnlyEmail = "admin-only@example.test";
@@ -1617,7 +1617,7 @@ public class OrganizerEventHttpTests
     }
 
     // =====================================================================
-    // Lesson 9 — hardening: error boundary and ordered cross-workflow schedules
+    // Phase 9 — hardening: error boundary and ordered cross-workflow schedules
     // =====================================================================
 
     [Fact]

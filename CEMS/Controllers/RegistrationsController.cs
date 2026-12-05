@@ -133,7 +133,7 @@ public class RegistrationsController : Controller
             return NotFound();
         }
 
-        // Lesson 9: lock the Event first (shared with Edit), then recheck ownership and start time.
+        // Phase 9: lock the Event first (shared with Edit), then recheck ownership and start time.
         await using var transaction = await _context.Database.BeginTransactionAsync();
         var eventItem = await EventWriteLock.LoadAsync(_context, target.EventId);
 
