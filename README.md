@@ -3,8 +3,27 @@
 CEMS is a server-rendered ASP.NET Core MVC/Razor application with Identity, EF Core,
 project-owned CSS, and an xUnit test project.
 
+**Live deployment:** https://cems-kelvin-ucvds.azurewebsites.net
+**Traceability matrix:** [`RTM.md`](RTM.md)
+
+## Quick start: clone, restore, build, test
+
+Requires the .NET 8 SDK (or newer) and SQL Server LocalDB for the tests.
+
+```cmd
+git clone https://github.com/KelvinRivera/Projecto-Full-Stack-.git
+cd Projecto-Full-Stack-
+dotnet restore
+dotnet build
+dotnet test
+```
+
+Expected: `Passed! - Failed: 0, Passed: 88`. Run locally with `dotnet run --project CEMS` (see Development configuration).
+
 ## Repository layout
 
+- `CEMS.sln`: solution (application + tests)
+- `RTM.md`: SRS requirement traceability matrix
 - `CEMS/`: MVC application (`CEMS.csproj`, `net8.0`, namespace `CEMS`)
 - `CEMS.Tests/`: relational and authenticated HTTP tests (SQL Server fixture)
 - `docs/Project1-Traceability.md`: requirements and acceptance record (Phases 8–9 and final view)
@@ -61,10 +80,13 @@ locks the build output).
 ## Automated tests
 
 ```cmd
-dotnet build CEMS.Tests
-dotnet test CEMS.Tests --list-tests
-dotnet test CEMS.Tests
+dotnet build
+dotnet test --list-tests
+dotnet test
 ```
+
+If LocalDB is missing, install the SQL Server Express **LocalDB** package, then run
+`sqllocaldb create MSSQLLocalDB` and `sqllocaldb start MSSQLLocalDB`.
 
 The test fixture applies the SQL Server migration set to each disposable database.
 CI (`.github/workflows/cems-ci.yml`) runs the same suite on a Windows runner with LocalDB.
@@ -84,19 +106,25 @@ CI (`.github/workflows/cems-ci.yml`) runs the same suite on a Windows runner wit
 Live deployment: https://cems-kelvin-ucvds.azurewebsites.net (Windows F1 + Azure SQL free offer).
 
 ```cmd
-dotnet publish CEMS\CEMS.csproj -c Release -o artifacts\CEMS-Release
+dotnet publish CEMS\CEMS.csproj -c Release -r win-x86 --self-contained true -o artifacts\CEMS-Release
 dotnet ef migrations script --idempotent --project CEMS --context SqlServerApplicationDbContext -o artifacts\cems-idempotent.sql
 ```
 
 `artifacts/` is generated output and is ignored by Git. The full procedure (resources, SQL runtime user,
 app settings, firewall, manual and GitHub Actions release) is in `docs/Operations-SOP.md`.
 
-- `.github/workflows/cems-ci.yml`: build, real SQL Server tests, Release ZIP + SHA-256, migration script.
-- `.github/workflows/cems-deploy-azure.yml`: on `main`, runs CI, then deploys the same ZIP with OIDC.
+The package is self-contained (`win-x86`) because App Service Windows no longer lists .NET 8 and Free F1 runs 32-bit.
+
+- `.github/workflows/cems-ci.yml` (**CI**): on pull requests, manual run, or called by CD. Restores and builds
+  `CEMS.sln`, runs the 88 tests against LocalDB, uploads TRX results, publishes the Release ZIP + SHA-256,
+  and generates the idempotent migration script.
+- `.github/workflows/cems-deploy-azure.yml` (**CD**): on push to `main` or manual run. Runs CI first, then
+  downloads that exact ZIP, verifies its SHA-256, signs in to Azure with OIDC, deploys, and smoke-tests `/Events`.
   It stays skipped until the `AZURE_WEBAPP_NAME` repository variable exists, and never migrates.
+  Required repository secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`.
 - `.github/workflows/cems-provision-azure.yml` + `infrastructure/main.bicep`: candidate IaC (validate/what-if first).
 - `deploy/sql/`: runtime user and proposed Administrator bootstrap scripts.
 
 Migrations are applied separately by the SQL administrator. Never use `EnsureCreated` or drop the database.
-Open decisions (runtime support for .NET 8, Administrator bootstrap, time zone) are tracked in
+Deployment decisions (self-contained runtime, Administrator bootstrap, `WEBSITE_TIME_ZONE`) are recorded in
 `docs/Production-Readiness.md`; recovery steps are in `docs/Recovery-and-Incident-Response.md`.

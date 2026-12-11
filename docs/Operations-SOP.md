@@ -95,6 +95,14 @@ Disable the GitHub deploy trigger (or leave `AZURE_WEBAPP_NAME` unset) during a 
 
 ### Hybrid path (GitHub Actions)
 
+Configured 2026-12-11 with the Azure CLI instead of Deployment Center (no generated workflow to delete):
+user-assigned identity `id-cems-github-deploy` in `rg-cems-kelvin`, role **Website Contributor** scoped to the
+`cems-kelvin-ucvds` Web App only, and federated credentials for `main` in both subject formats:
+`repo:KelvinRivera@265406753/Projecto-Full-Stack-@1444545118:ref:refs/heads/main` (immutable IDs, default for
+repositories created after 2026-07-15) and `repo:KelvinRivera/Projecto-Full-Stack-:ref:refs/heads/main`.
+
+Portal alternative:
+
 1. Deployment Center → Source GitHub, branch `main`, GitHub Actions, **User-assigned identity (OIDC)**.
 2. Delete the workflow Azure generates; keep only `cems-ci.yml` and `cems-deploy-azure.yml`.
 3. Verify secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and create the variable
