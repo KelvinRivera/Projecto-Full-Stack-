@@ -117,3 +117,24 @@ Engineering details and blockers are in `docs/Production-Readiness.md`.
 | `NFR-SEC-004` | No connection string in `appsettings.json`; App Service settings; least-privilege `cems_runtime` | Runtime-permission check: NOT EXECUTED | PARTIAL | |
 | SQL Server schema | `Migrations/SqlServer/20261205195249_InitialSqlServer` | Idempotent script generated 2026-12-05 (`artifacts/cems-idempotent.sql`, SQL Server types, IDENTITY keys) | IMPLEMENTED—UNVERIFIED | Not applied to any SQL Server yet. |
 | UC-001–UC-008 on deployed URL | — | Deployed acceptance checklist: NOT EXECUTED | PLANNED | |
+
+## Deployed acceptance records (2026-12-11)
+
+Environment: Azure App Service `cems-kelvin-ucvds` (Windows F1, East US 2) + Azure SQL `cemsdb` (free offer,
+Central US). URL https://cems-kelvin-ucvds.azurewebsites.net. Commit `8243970`; ZIP SHA-256
+`8FE0F11F9FB2FE3DF794B624CD48F3881731C6B20BEF5FE149FF18EF1529646A`; schema head `20261205195249_InitialSqlServer`.
+Data: fictional accounts `admin@`, `organizer@`, `student@cems-demo.test`. Full detail in `docs/Production-Readiness.md`.
+These rows supersede the earlier NOT EXECUTED values for the same references.
+
+| Requirement / Reference | Implementation / Artifact | Verification / Evidence | Status | Notes |
+| --- | --- | --- | --- | --- |
+| `AC-012` | Manual Azure CLI deployment | Live HTTPS: `/Events`, `/Events/Details/2`, `/Account/Login` HTTP 200; catalog shows Published future Events only | PARTIAL | Workflows demonstrated: Visitor, Participant, Organizer, Administrator. Not yet: foreign-roster refusal, dual-role, ZIP redeploy persistence. |
+| `UC-001`, `FR-SRH-*` | Public catalog | 2 Published future Events listed; Draft/Cancelled hidden | VERIFIED FOR SCOPE | Search/filter/paging interaction not recorded separately. |
+| `UC-002`–`UC-003`, `FR-REG-*` | Participant registration | `student@` registered for "pizza": 1 current, 24 of 25 remaining; persisted in Azure SQL | VERIFIED FOR SCOPE | |
+| `AC-008`, `NFR-REL-003`, `BR-REG-*` | Duplicate refusal | Second attempt: "You already have a current Registration for this Event"; no duplicate rows | VERIFIED FOR SCOPE | |
+| `UC-004`–`UC-005` | Organizer lifecycle | Organizer created, edited, published Events | VERIFIED FOR SCOPE | Foreign-owner refusal NOT EXECUTED. |
+| `UC-007`, `FR-ADM-002`, `FR-ADM-005` | Administrator | Categories created; Organizer granted to `organizer@` | VERIFIED FOR SCOPE | |
+| `FR-ADM-004` / `FR-EVT-009` | Cancellation | Event "demo 1" persisted as Cancelled | PARTIAL | Acting role (Organizer or Administrator) not recorded. |
+| `NFR-REL-001` | Persistence across restart | App restarted after app-setting change; all rows remained | PARTIAL | ZIP redeploy NOT EXECUTED. |
+| `NFR-SEC-004` | Secrets / least privilege | Connection string only in App Service settings; `cems_runtime` `CREATE TABLE` denied; temporary client firewall rule removed | VERIFIED FOR SCOPE | |
+| `AC-010` | CI on GitHub Actions | Run result for `8243970` not inspected | IMPLEMENTED—UNVERIFIED | Check the Actions tab and record counts. |

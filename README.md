@@ -81,6 +81,8 @@ CI (`.github/workflows/cems-ci.yml`) runs the same suite on a Windows runner wit
 
 ## Release and deployment (Azure App Service + Azure SQL)
 
+Live deployment: https://cems-kelvin-ucvds.azurewebsites.net (Windows F1 + Azure SQL free offer).
+
 ```cmd
 dotnet publish CEMS\CEMS.csproj -c Release -o artifacts\CEMS-Release
 dotnet ef migrations script --idempotent --project CEMS --context SqlServerApplicationDbContext -o artifacts\cems-idempotent.sql

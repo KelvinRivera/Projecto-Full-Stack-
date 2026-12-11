@@ -18,14 +18,18 @@ after each step. Never write passwords, connection strings, tokens, or participa
 | Item | Value |
 | --- | --- |
 | Subscription | Azure for Students (ID kept private) |
-| Region | [region] |
-| Resource group | [rg-cems-alias] |
-| Web App / URL | [app-name] / https://[app-name].azurewebsites.net |
-| App Service plan | [app-name-plan], Windows Free F1 |
-| SQL logical server | [server].database.windows.net |
-| Database | cemsdb, General Purpose serverless, free offer, AutoPause on exhaustion |
-| Runtime stack | .NET 8 (project targets `net8.0`; see Production-Readiness runtime note) |
-| Budget alerts | [$5 / $10] |
+| Region | App Service: East US 2; SQL: Central US (East US 2 refused new SQL servers) |
+| Resource group | `rg-cems-kelvin` |
+| Web App / URL | `cems-kelvin-ucvds` / https://cems-kelvin-ucvds.azurewebsites.net |
+| App Service plan | `cems-kelvin-ucvds-plan`, Windows Free F1 |
+| SQL logical server | `cemsdb-kelvin-ucvds.database.windows.net` |
+| Database | `cemsdb`, General Purpose serverless, free offer, AutoPause on exhaustion |
+| Runtime stack | Self-contained .NET 8 `win-x86` publish (App Service lists only .NET 10/11) |
+| Time zone | `WEBSITE_TIME_ZONE=SA Western Standard Time` |
+| Budget alerts | Not configured yet |
+
+Allowed regions for this subscription (policy): southcentralus, eastus, centralus, mexicocentral, eastus2.
+A new subscription may need `Microsoft.Sql` and `Microsoft.Web` registered (Subscription → Resource providers).
 
 ## 1. Pre-release checks
 
@@ -76,8 +80,10 @@ Also: HTTPS Only = On, Minimum TLS 1.2, FTP disabled. Then add every Web App **o
 
 ### Manual path
 
+Self-contained publish (App Service no longer offers .NET 8; F1 runs 32-bit):
+
 ```cmd
-dotnet publish CEMS\CEMS.csproj -c Release -o artifacts\CEMS-Release
+dotnet publish CEMS\CEMS.csproj -c Release -r win-x86 --self-contained true -o artifacts\CEMS-Release
 tar -a -cf artifacts\cems-release.zip -C artifacts\CEMS-Release .
 certutil -hashfile artifacts\cems-release.zip SHA256
 az login
@@ -104,7 +110,9 @@ Run the checklist in `docs/Production-Readiness.md` (deployed acceptance) and re
 
 | Date | Commit | Path | CI run | ZIP SHA-256 | Schema head | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| [pending] | | | | | `20261205195249_InitialSqlServer` | |
+| 2026-12-11 | `8243970` | Manual (Azure CLI) | Not used | `8FE0F11F9FB2FE3DF794B624CD48F3881731C6B20BEF5FE149FF18EF1529646A` | `20261205195249_InitialSqlServer` | Deployed; `/Events` HTTP 200 |
+
+When creating the plan with the CLI, pass `--is-linux false`; current CLI versions default to Linux.
 
 ## 8. Cleanup after grading
 
